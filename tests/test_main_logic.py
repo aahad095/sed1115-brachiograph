@@ -25,6 +25,7 @@ def fake_setup():
     inputs["mode_btn"] = FakePin(1)
     servos = {"shoulder": FakePWM(), "elbow": FakePWM(), "pen": FakePWM()}
     state = plotter_state.make_state()
+    state["mode"] = config.MODE_XY   # these tests start in drawing mode
     return inputs, servos, state
 
 

@@ -39,6 +39,9 @@ PWM_FREQ = const(50)        # servo PWM frequency in Hz
 # ---- Modes ----
 MODE_XY = const(0)          # drawing mode: knobs move the pen in x and y
 MODE_JOINT = const(1)       # joint mode: knobs move the servos directly
+# Mode the plotter starts in. Joint mode: X knob = shoulder arm only,
+# Y knob = elbow arm only. The mode button switches to drawing mode.
+START_MODE = MODE_JOINT
 
 # ---- Knob smoothing ----
 BUFFER_SIZE = const(8)      # number of samples in the moving average

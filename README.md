@@ -30,8 +30,8 @@ Change any of these in `config.py`.
 1. In Thonny, open the Files tab and upload these 7 files to the root of the Pico (right-click → **Upload to /**):
    `main.py`, `config.py`, `input_handler.py`, `plotter_state.py`, `kinematics.py`, `servo_driver.py`, `servo_translator.py`
 2. Press Run on `main.py`, or unplug and plug the Pico back in (`main.py` starts by itself).
-3. The pen starts **up**, in **drawing mode**. Turn the knobs to move the pen, press the pen button to put it down.
-4. Press the mode button for **joint mode** (X knob = shoulder, Y knob = elbow). The pen lifts every time the mode changes.
+3. The pen starts **up**, in **joint mode**: the X knob turns only the shoulder arm and the Y knob turns only the elbow arm. Press the pen button to put the pen down.
+4. Press the mode button for **drawing mode** (knobs = x and y on the paper, both arms move together to keep lines straight). The pen lifts every time the mode changes. `START_MODE` in `config.py` sets which mode it starts in.
 5. Twice a second the shell prints a line like
    `mode: draw | knobs: 31890 40211 | x,y mm: 108.7 152.5 | alpha,beta: 153.8 118.2 | pen down: False`
    (alpha and beta are the arm's joint angles from the maths, not the servo angles)
