@@ -39,6 +39,16 @@ Change any of these in `config.py`.
 
 In drawing mode the knobs cover the safe area x 60–160 mm, y 85–195 mm (measured from the bottom-left of the paper). The servo limits in `config.py` are the safe ranges from the Lab 7 G-code files, so the arm can't leave them in either mode.
 
+## Demo: draw a sketch by itself (smiley face or house)
+
+`draw_sketch.py` draws a picture with no knobs, using the same maths and safety limits as `main.py`. It can draw a **smiley face** (the default) or a **house** (walls, roof and door).
+
+1. Upload `draw_sketch.py` along with the 7 project files.
+2. Open `draw_sketch.py` in Thonny and press Run. It takes about 13 seconds.
+3. Press Stop at any time: the pen lifts and the servos go limp.
+
+To draw the house instead, change the line `PICTURE = SMILEY` to `PICTURE = HOUSE`. It is not called `main.py`, so it never starts by itself. Every point of a picture must stay inside x 60–160, y 85–195 mm.
+
 ## Calibration (joint angle → servo angle)
 
 ```
@@ -56,7 +66,7 @@ Laptop tests (no Pico needed), from the repo folder:
 python -m unittest discover tests
 ```
 
-All 46 should pass. They cover every function that doesn't need hardware, the calibration against the Lab 7 G-code, plus fake-hardware checks of the buttons, servos and the whole loop.
+All 53 should pass. They cover every function that doesn't need hardware, the calibration against the Lab 7 G-code, plus fake-hardware checks of the buttons, servos and the whole loop.
 
 On-Pico tests: upload the project files plus the test file, then Run it in Thonny.
 
@@ -75,6 +85,7 @@ On-Pico tests: upload the project files plus the test file, then Run it in Thonn
 | `plotter_state.py` | Claire | The state dict, pen/mode toggling, debug print, garbage collection |
 | `kinematics.py` | Abdul Ahad | Knob counts → mm → shoulder and elbow angles, smoothing |
 | `servo_driver.py` | Abdulelah | Offsets, limits and PWM output for the three servos |
+| `draw_sketch.py` | Abdul Ahad | Demo: draws a smiley face or a house by itself (no knobs) |
 | `servo_translator.py` | **course material** | `translate()`: safe angle → duty_u16 (see below) |
 | `tests/` | all | Laptop unit tests and on-Pico tests (owner of each is in its header) |
 | `lab7/` | all | Our Lab 7 G-code plotter, kept for reference. Not part of the project. |
