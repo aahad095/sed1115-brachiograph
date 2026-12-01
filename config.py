@@ -83,6 +83,7 @@ PEN_DOWN = 30.0                  # from the Lab 7 handout
 
 # ---- Smoothing ----
 MAX_STEP_DEG = 2.0               # most a joint may move in one loop (degrees)
+MAX_STEP_MM = 1.5                # most the pen may move in one loop in drawing mode (mm)
 
 # ---- Where the arm starts: joint angles for the middle of AREA (110, 140) ----
 # (servo angles 74.1 and 32.1, inside the limits above)

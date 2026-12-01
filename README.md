@@ -66,7 +66,7 @@ Laptop tests (no Pico needed), from the repo folder:
 python -m unittest discover tests
 ```
 
-All 53 should pass. They cover every function that doesn't need hardware, the calibration against the Lab 7 G-code, plus fake-hardware checks of the buttons, servos and the whole loop.
+All 56 should pass. They cover every function that doesn't need hardware, the calibration against the Lab 7 G-code, plus fake-hardware checks of the buttons, servos and the whole loop.
 
 On-Pico tests: upload the project files plus the test file, then Run it in Thonny.
 
