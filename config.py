@@ -20,7 +20,7 @@ except ImportError:
     def const(value):
         return value
 
-# ---- Pins (servo pins match Lab 7: J1, J2, J3. Button pins: TODO confirm, issue #8) ----
+# ---- Pins (servo pins match Lab 7: J1, J2, J3. Button pins confirmed on the jig, issue #8) ----
 PIN_KNOB_X = const(26)      # ADC0, X potentiometer
 PIN_KNOB_Y = const(27)      # ADC1, Y potentiometer
 PIN_PEN_BUTTON = const(10)  # push button, pulled up (pressed = 0)
@@ -75,6 +75,7 @@ ELBOW_LIMITS = (10.0, 60.0)
 # Worked out from the Lab 7 G-code files, which were made for this jig:
 # with these numbers line.gcode is a 100 mm line, square.gcode a 100 mm
 # square and circle.gcode a 50 mm radius circle (issue #1).
+# Not yet confirmed on our jig: drawing mode lines were curved (issue #20).
 SHOULDER_OFFSET = -75.0
 SHOULDER_DIR = 1
 ELBOW_OFFSET = 150.0

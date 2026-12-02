@@ -17,8 +17,8 @@ SED1115 Group 1 (Abdulelah Aburehla, Abdul Ahad, Claire Bryan) – MicroPython c
 |---|---|
 | X knob | GP26 (ADC0) |
 | Y knob | GP27 (ADC1) |
-| Pen button | GP10 (pull-up, pressed = 0) – to be confirmed, issue #8 |
-| Mode button | GP11 (pull-up, pressed = 0) – to be confirmed, issue #8 |
+| Pen button | GP10 (pull-up, pressed = 0) |
+| Mode button | GP11 (pull-up, pressed = 0) |
 | Shoulder servo | GP0 (J1) |
 | Elbow servo | GP1 (J2) |
 | Pen servo | GP2 (J3) |
@@ -31,7 +31,7 @@ Change any of these in `config.py`.
    `main.py`, `config.py`, `input_handler.py`, `plotter_state.py`, `kinematics.py`, `servo_driver.py`, `servo_translator.py`
 2. Press Run on `main.py`, or unplug and plug the Pico back in (`main.py` starts by itself).
 3. The pen starts **up**, in **joint mode**: the X knob turns only the shoulder arm and the Y knob turns only the elbow arm. Press the pen button to put the pen down.
-4. Press the mode button for **drawing mode** (knobs = x and y on the paper, both arms move together to keep lines straight). The pen lifts every time the mode changes. `START_MODE` in `config.py` sets which mode it starts in.
+4. Press the mode button for **drawing mode** (knobs = x and y on the paper, both arms move together so the pen follows a straight line). The pen lifts every time the mode changes. `START_MODE` in `config.py` sets which mode it starts in. Known issue: on our jig, drawing mode lines are still curved until the calibration is confirmed (#20).
 5. Twice a second the shell prints a line like
    `mode: draw | knobs: 31890 40211 | x,y mm: 108.7 152.5 | alpha,beta: 153.8 118.2 | pen down: False`
    (alpha and beta are the arm's joint angles from the maths, not the servo angles)
@@ -56,7 +56,7 @@ shoulder servo = alpha - 75
 elbow servo    = 150 - beta
 ```
 
-We worked these out from the Lab 7 G-code files, which the course made for this jig. With these numbers `square.gcode` is exactly a 100 mm square (x 58–158, y 89.5–189.5), `line.gcode` a 100 mm line and `circle.gcode` a 50 mm radius circle. `tests/test_kinematics.py` checks that our `solve()` gives the same servo angles as `square.gcode` at all four corners (within 0.1°). They are stored in `config.py` as `SHOULDER_OFFSET`, `SHOULDER_DIR`, `ELBOW_OFFSET` and `ELBOW_DIR`.
+We worked these out from the Lab 7 G-code files, which the course made for this jig. With these numbers `square.gcode` is exactly a 100 mm square (x 58–158, y 89.5–189.5), `line.gcode` a 100 mm line and `circle.gcode` a 50 mm radius circle. `tests/test_kinematics.py` checks that our `solve()` gives the same servo angles as `square.gcode` at all four corners (within 0.1°). They are stored in `config.py` as `SHOULDER_OFFSET`, `SHOULDER_DIR`, `ELBOW_OFFSET` and `ELBOW_DIR`. These numbers pass the laptop tests but are not yet confirmed on our jig (#20).
 
 ## How to run the tests
 
@@ -83,7 +83,7 @@ On-Pico tests: upload the project files plus the test file, then Run it in Thonn
 | `config.py` | Abdulelah | Pins, timing, geometry, servo limits, safe area |
 | `input_handler.py` | Claire | Knob smoothing (8-sample average + deadband), button debounce |
 | `plotter_state.py` | Claire | The state dict, pen/mode toggling, debug print, garbage collection |
-| `kinematics.py` | Abdul Ahad | Knob counts → mm → shoulder and elbow angles, smoothing |
+| `kinematics.py` | Abdul Ahad | Knob counts → mm → shoulder and elbow angles, straight-line stepping, smoothing |
 | `servo_driver.py` | Abdulelah | Offsets, limits and PWM output for the three servos |
 | `draw_sketch.py` | Abdul Ahad | Demo: draws a smiley face or a house by itself (no knobs) |
 | `servo_translator.py` | **course material** | `translate()`: safe angle → duty_u16 (see below) |
@@ -99,13 +99,20 @@ On-Pico tests: upload the project files plus the test file, then Run it in Thonn
 
 ## Status
 
-Orange: the code is complete and passes all laptop tests, and the demo runs. Still open (see the Issues tab):
+**Orange.** The code is complete, all 56 laptop unit tests pass, and a functional demonstration is possible (joint mode, pen button, mode button, safe stop, and the sketch program). It is not Green because drawing mode has not yet drawn straight lines on the real jig and the on-jig test results are not all recorded.
 
+Open issues (see the Issues tab):
+
+- **Drawing mode lines are curved on the real jig; calibration not confirmed (#20)**
 - On-jig tests: T1/T2 (#7), T3 (#9), T5 (#10), T6 (#12), T7 (#13), T8 (#14)
-- Confirm the button pins (#8) and that the paper covers the safe area (#11)
-- Known limitation: a very fast knob spin bows a line (#15); the safe area is limited by the servo limits (#16)
+- Check that the paper covers the safe area (#11)
+- The safe area is limited to 100 × 110 mm by the servo limits (#16)
 
-Past errors #1–#6 are closed, each with what went wrong and how it was fixed.
+Closed issues, each with what went wrong (or what was added) and how it was tested:
+
+- Past errors: #1 calibration missing, #2 joint mode angles, #3 safe area, #4 tests folder, #5 Lab 7 files on `main`, #6 duplicate README, #15 fast knob turn bowed a line
+- Confirmed on the jig: #8 button pins
+- Added for the demo: #18 sketch program, #19 start in joint mode
 
 Every file has a header saying who designed it and who tested it.
 
