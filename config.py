@@ -20,7 +20,7 @@ except ImportError:
     def const(value):
         return value
 
-# ---- Pins (servo pins match Lab 7: J1, J2, J3. Button pins: TODO confirm, issue #8) ----
+# ---- Pins (servo pins match Lab 7: J1, J2, J3. Button pins confirmed on the jig, issue #8) ----
 PIN_KNOB_X = const(26)      # ADC0, X potentiometer
 PIN_KNOB_Y = const(27)      # ADC1, Y potentiometer
 PIN_PEN_BUTTON = const(10)  # push button, pulled up (pressed = 0)
@@ -39,6 +39,9 @@ PWM_FREQ = const(50)        # servo PWM frequency in Hz
 # ---- Modes ----
 MODE_XY = const(0)          # drawing mode: knobs move the pen in x and y
 MODE_JOINT = const(1)       # joint mode: knobs move the servos directly
+# Mode the plotter starts in. Joint mode: X knob = shoulder arm only,
+# Y knob = elbow arm only. The mode button switches to drawing mode.
+START_MODE = MODE_JOINT
 
 # ---- Knob smoothing ----
 BUFFER_SIZE = const(8)      # number of samples in the moving average
@@ -72,6 +75,7 @@ ELBOW_LIMITS = (10.0, 60.0)
 # Worked out from the Lab 7 G-code files, which were made for this jig:
 # with these numbers line.gcode is a 100 mm line, square.gcode a 100 mm
 # square and circle.gcode a 50 mm radius circle (issue #1).
+# Not yet confirmed on our jig: drawing mode lines were curved (issue #20).
 SHOULDER_OFFSET = -75.0
 SHOULDER_DIR = 1
 ELBOW_OFFSET = 150.0
@@ -83,6 +87,7 @@ PEN_DOWN = 30.0                  # from the Lab 7 handout
 
 # ---- Smoothing ----
 MAX_STEP_DEG = 2.0               # most a joint may move in one loop (degrees)
+MAX_STEP_MM = 1.5                # most the pen may move in one loop in drawing mode (mm)
 
 # ---- Where the arm starts: joint angles for the middle of AREA (110, 140) ----
 # (servo angles 74.1 and 32.1, inside the limits above)

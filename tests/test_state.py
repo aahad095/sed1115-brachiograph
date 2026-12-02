@@ -15,7 +15,7 @@ class TestState(unittest.TestCase):
     def test_start_values(self):
         state = plotter_state.make_state()
         self.assertFalse(state["pen_down"])
-        self.assertEqual(state["mode"], config.MODE_XY)
+        self.assertEqual(state["mode"], config.START_MODE)
         self.assertEqual(len(state), 13)
 
     def test_two_pen_presses_go_back_to_up(self):
@@ -30,10 +30,11 @@ class TestState(unittest.TestCase):
         plotter_state.update_pen(state, False)
         plotter_state.update_mode(state, False)
         self.assertFalse(state["pen_down"])
-        self.assertEqual(state["mode"], config.MODE_XY)
+        self.assertEqual(state["mode"], config.START_MODE)
 
     def test_mode_switch_lifts_pen(self):
         state = plotter_state.make_state()
+        state["mode"] = config.MODE_XY
         state["pen_down"] = True
         plotter_state.update_mode(state, True)
         self.assertEqual(state["mode"], config.MODE_JOINT)

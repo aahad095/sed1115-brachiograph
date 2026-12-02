@@ -34,7 +34,7 @@ def make_state():
         "alpha": config.START_ALPHA,
         "beta": config.START_BETA,
         "pen_down": False,
-        "mode": config.MODE_XY,
+        "mode": config.START_MODE,
         "x_count": 0,
         "y_count": 0,
         "pen_was_down": False,

@@ -135,7 +135,32 @@ class TestGetTargetAngles(unittest.TestCase):
         alpha, beta = kinematics.get_target_angles(state, 0, 0)
         self.assertAlmostEqual(state["x"], config.AREA[0][0])
         self.assertAlmostEqual(state["y"], config.AREA[1][0])
-        self.assertEqual((alpha, beta), kinematics.solve(state["x"], state["y"]))
+        # the pen heads for the target but only MAX_STEP_MM per loop
+        start = kinematics.pen_position(75.0, 35.0)
+        now = kinematics.pen_position(alpha, beta)
+        moved = ((now[0] - start[0]) ** 2 + (now[1] - start[1]) ** 2) ** 0.5
+        self.assertLessEqual(moved, config.MAX_STEP_MM + 0.001)
+
+    def test_drawing_mode_reaches_the_target(self):
+        state = {"mode": config.MODE_XY, "x": 0.0, "y": 0.0,
+                 "alpha": config.START_ALPHA, "beta": config.START_BETA}
+        for i in range(200):
+            state["alpha"], state["beta"] = kinematics.get_target_angles(state, 0, 0)
+        x, y = kinematics.pen_position(state["alpha"], state["beta"])
+        self.assertAlmostEqual(x, config.AREA[0][0], delta=0.01)
+        self.assertAlmostEqual(y, config.AREA[1][0], delta=0.01)
+
+    def test_pen_position_is_the_opposite_of_solve(self):
+        alpha, beta = kinematics.solve(110.0, 140.0)
+        x, y = kinematics.pen_position(alpha, beta)
+        self.assertAlmostEqual(x, 110.0)
+        self.assertAlmostEqual(y, 140.0)
+
+    def test_limit_move(self):
+        self.assertEqual(kinematics.limit_move(0, 0, 1, 0, 1.5), (1, 0))
+        x, y = kinematics.limit_move(0, 0, 30, 40, 5)    # 50 mm away
+        self.assertAlmostEqual(x, 3.0)
+        self.assertAlmostEqual(y, 4.0)
 
 
 def servo_angles(x, y):

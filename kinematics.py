@@ -216,6 +216,46 @@ def limit_step(old, new, max_step):
     return new
 
 
+def pen_position(alpha, beta):
+    """
+    Owner:   Abdul Ahad
+    Purpose: Work out where the pen is from the two joint angles
+             (the opposite of solve()).
+    Inputs:  alpha, beta - float, joint angles in degrees
+    Returns: tuple (x, y), floats in mm
+    How:     Walk from the shoulder along the first link, then along the
+             second link, using sin and cos.
+    Changes: nothing
+    """
+    a = math.radians(alpha - 90)
+    b = math.radians(alpha - 90 - beta)
+    x = config.SHOULDER[0] + config.LA * math.cos(a) + config.LB * math.cos(b)
+    y = config.SHOULDER[1] + config.LA * math.sin(a) + config.LB * math.sin(b)
+    return (x, y)
+
+
+def limit_move(old_x, old_y, new_x, new_y, max_mm):
+    """
+    Owner:   Abdul Ahad
+    Purpose: Keep the pen on a straight line when a knob is turned fast.
+    Inputs:  old_x, old_y - float, where the pen is now (mm)
+             new_x, new_y - float, where the knobs want it (mm)
+             max_mm       - float, the furthest the pen may go in one loop
+    Returns: tuple (x, y): the target, or a point max_mm along the straight
+             line towards it if the target is further away than that
+    How:     Work out the distance. If it is more than max_mm, go only the
+             fraction max_mm / distance of the way.
+    Changes: nothing
+    """
+    dx = new_x - old_x
+    dy = new_y - old_y
+    distance = math.sqrt(dx * dx + dy * dy)
+    if distance <= max_mm:
+        return (new_x, new_y)
+    f = max_mm / distance
+    return (old_x + dx * f, old_y + dy * f)
+
+
 def get_target_angles(state, x_count, y_count):
     """
     Owner:   Abdul Ahad
@@ -225,8 +265,9 @@ def get_target_angles(state, x_count, y_count):
     Returns: tuple (alpha, beta), floats in degrees
     How:     Joint mode: call count_to_angle() for each knob with the servo
              limits from config, then servo_to_joint() so the state always
-             holds joint angles. Drawing mode: call to_mm(), clamp_to_area()
-             and solve(). If solve() returns None, keep the angles already
+             holds joint angles. Drawing mode: call to_mm(), clamp_to_area(),
+             then limit_move() so the pen heads for the target in a straight
+             line, and solve(). If solve() returns None, keep the angles already
              in the state so the arm just holds still.
     Changes: state["x"], state["y"] (drawing mode only)
     """
@@ -245,6 +286,10 @@ def get_target_angles(state, x_count, y_count):
     x, y = clamp_to_area(x, y)
     state["x"] = x
     state["y"] = y
+
+    # step towards the target in a straight line (keeps lines straight)
+    pen_x, pen_y = pen_position(state["alpha"], state["beta"])
+    x, y = limit_move(pen_x, pen_y, x, y, config.MAX_STEP_MM)
 
     angles = solve(x, y)
     if angles is None:
