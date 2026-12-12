@@ -39,14 +39,17 @@ PWM_FREQ = const(50)        # servo PWM frequency in Hz
 # ---- Modes ----
 MODE_XY = const(0)          # drawing mode: knobs move the pen in x and y
 MODE_JOINT = const(1)       # joint mode: knobs move the servos directly
-# Mode the plotter starts in. Joint mode: X knob = shoulder arm only,
-# Y knob = elbow arm only. The mode button switches to drawing mode.
-START_MODE = MODE_JOINT
+# Mode the plotter starts in. Drawing mode: X knob = x on the paper,
+# Y knob = y on the paper, so the pen draws straight lines (Deliverable D feedback).
+# The mode button switches to joint mode (one knob per arm), which draws
+# arcs and is only for checking each servo on its own.
+START_MODE = MODE_XY
 
 # ---- Knob smoothing ----
 BUFFER_SIZE = const(8)      # number of samples in the moving average
 DEADBAND = const(200)       # ignore knob changes smaller than this (counts)
 MAX_COUNT = const(65535)    # largest value read_u16() can return
+KNOB_END_MARGIN = const(1500)  # counts at each end of a knob that count as the end (drawing mode)
 
 # ---- Arm geometry in mm (from the project brief) ----
 SHOULDER = (-50.0, 139.5)   # shoulder pivot (x, y) from bottom-left of paper
@@ -54,19 +57,25 @@ LA = 155.0                  # shoulder-to-elbow link length
 LB = 155.0                  # elbow-to-pen link length
 
 # ---- Safe drawing area in mm: ((x_min, x_max), (y_min, y_max)) ----
-# The biggest rectangle where every point needs servo angles at least
+# The paper is a letter page in portrait (215.9 x 279.4 mm). The demo asks
+# for a rectangle that covers more than half the page, so the area is
+# 145 x 250 mm = 60% of the page (the old 100 x 110 mm area was only 18%).
+# It is close to the biggest rectangle where every point needs servo angles at least
 # 0.5 degrees inside SHOULDER_LIMITS and ELBOW_LIMITS (checked every 2.5 mm,
-# see test_kinematics.py). It contains the 100 mm square from Lab 7.
-# Still to check on the jig that the paper covers it (issue #11).
-AREA = ((60.0, 160.0), (85.0, 195.0))
+# see test_kinematics.py), with about 10 mm of paper left around it. Closer
+# to the shoulder (x < 60) the elbow would have to fold past its limit.
+# It contains the 100 mm square from Lab 7. Issues #11, #16.
+AREA = ((60.0, 205.0), (15.0, 265.0))
 
 # ---- Servo limits in degrees: (min, max) ----
-# For now these are the angle ranges the Lab 7 G-code files used on the jig
-# (shoulder 47.8-107.3, elbow 10.8-57.3), rounded out a little. We know the
-# arm is safe inside them. They get replaced by measured values in task 3
-# (issue #9).
-SHOULDER_LIMITS = (45.0, 110.0)
-ELBOW_LIMITS = (10.0, 60.0)
+# Wide enough for the whole AREA above (it needs shoulder 12.7-121.2 and
+# elbow 11.6-102.9 with the calibration below) and still well inside the
+# 0-180 range of the servos. The old limits (45-110 and 10-60) were only the
+# angles the Lab 7 G-code happened to use, and they shrank the drawing area
+# to 18% of the page. Confirm on the jig with tests/pico_test_servos.py that
+# the arm hits nothing at these ends (issue #9).
+SHOULDER_LIMITS = (10.0, 125.0)
+ELBOW_LIMITS = (10.0, 105.0)
 
 # ---- Joint angle -> servo angle ----
 # servo angle = OFFSET + DIR * joint angle
@@ -75,7 +84,9 @@ ELBOW_LIMITS = (10.0, 60.0)
 # Worked out from the Lab 7 G-code files, which were made for this jig:
 # with these numbers line.gcode is a 100 mm line, square.gcode a 100 mm
 # square and circle.gcode a 50 mm radius circle (issue #1).
-# Not yet confirmed on our jig: drawing mode lines were curved (issue #20).
+# Every jig's servo horns sit a little differently, so measure them on
+# your own jig with calibrate.py and paste the numbers it prints here
+# (issue #20).
 SHOULDER_OFFSET = -75.0
 SHOULDER_DIR = 1
 ELBOW_OFFSET = 150.0
@@ -89,7 +100,12 @@ PEN_DOWN = 30.0                  # from the Lab 7 handout
 MAX_STEP_DEG = 2.0               # most a joint may move in one loop (degrees)
 MAX_STEP_MM = 1.5                # most the pen may move in one loop in drawing mode (mm)
 
-# ---- Where the arm starts: joint angles for the middle of AREA (110, 140) ----
-# (servo angles 74.1 and 32.1, inside the limits above)
-START_ALPHA = 149.1
-START_BETA = 117.9
+# ---- Where the arm starts: joint angles for the middle of AREA (132.5, 140) ----
+# (servo angles 69.1 and 42.1, inside the limits above)
+START_ALPHA = 144.1
+START_BETA = 107.9
+
+# ---- calibrate.py: the four marks to put the pen on, in mm ----
+# The corners of AREA. Draw a small cross at each with a ruler, measured
+# from the bottom-left corner of the paper, before running calibrate.py.
+CAL_POINTS = ((60.0, 15.0), (205.0, 15.0), (205.0, 265.0), (60.0, 265.0))

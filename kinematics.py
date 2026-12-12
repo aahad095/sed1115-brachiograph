@@ -45,11 +45,21 @@ def count_to_mm(count, low_mm, high_mm):
              low_mm  - float, position in mm when the knob is fully down
              high_mm - float, position in mm when the knob is fully up
     Returns: float, position in mm between low_mm and high_mm
-    How:     Straight-line scaling:
-             low_mm + (count / config.MAX_COUNT) * (high_mm - low_mm)
+    How:     Straight-line scaling, with the last config.KNOB_END_MARGIN
+             counts at each end of the knob counting as the end:
+             f = (count - margin) / (MAX_COUNT - 2 * margin), kept in 0..1
+             position = low_mm + f * (high_mm - low_mm)
+             A real knob never quite reads 0 or 65535 (noise), so without
+             the margin the pen would stop a few mm short of each corner.
+             With it, turning a knob to its end stop always lands exactly
+             on the edge of the area, so the four corners of the rectangle
+             are easy to hit (Deliverable D feedback).
     Changes: nothing
     """
-    return low_mm + (count / config.MAX_COUNT) * (high_mm - low_mm)
+    margin = config.KNOB_END_MARGIN
+    f = (count - margin) / (config.MAX_COUNT - 2 * margin)
+    f = clamp(f, 0.0, 1.0)
+    return low_mm + f * (high_mm - low_mm)
 
 
 def count_to_angle(count, min_deg, max_deg):

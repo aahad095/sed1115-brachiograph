@@ -36,11 +36,11 @@ class TestDrawSketch(unittest.TestCase):
 
     def test_every_point_is_in_the_safe_area(self):
         (x_min, x_max), (y_min, y_max) = config.AREA
-        for x, y, pen in draw_sketch.HOUSE + draw_sketch.SMILEY:
+        for x, y, pen in draw_sketch.HOUSE + draw_sketch.SMILEY + draw_sketch.OUTLINE:
             self.assertTrue(x_min <= x <= x_max and y_min <= y <= y_max)
 
     def test_every_point_needs_no_servo_clamping(self):
-        for x, y, pen in draw_sketch.HOUSE + draw_sketch.SMILEY:
+        for x, y, pen in draw_sketch.HOUSE + draw_sketch.SMILEY + draw_sketch.OUTLINE:
             alpha, beta = kinematics.solve(x, y)
             shoulder = config.SHOULDER_OFFSET + config.SHOULDER_DIR * alpha
             elbow = config.ELBOW_OFFSET + config.ELBOW_DIR * beta
@@ -70,6 +70,13 @@ class TestDrawSketch(unittest.TestCase):
 
     def test_draw_shape_visits_every_corner_and_lifts_the_pen(self):
         self.check_drawing(draw_sketch.HOUSE)
+
+    def test_outline_draws_the_whole_area(self):
+        (x0, x1), (y0, y1) = config.AREA
+        corners = [(x, y) for x, y, pen in draw_sketch.OUTLINE]
+        for corner in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]:
+            self.assertIn(corner, corners)
+        self.check_drawing(draw_sketch.OUTLINE)
 
     def check_drawing(self, shape):
         servos = fake_servos()

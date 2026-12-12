@@ -3,7 +3,8 @@
 # Designed by: Abdul Ahad
 # Tested by:   Abdul Ahad (tests/test_draw_sketch.py)
 #
-# Draws a sketch by itself, with no knobs: a smiley face or a house.
+# Draws a sketch by itself, with no knobs: a smiley face, a house, or the
+# outline of the whole drawing area (a rectangle, to check the calibration).
 # Pick which one with the PICTURE line below.
 # This is a separate program for showing off the plotter. It reuses our own
 # kinematics.solve() and servo_driver functions, so it draws with exactly the
@@ -24,7 +25,7 @@ import servo_driver
 # The house, as a list of points in mm: (x, y, pen_down).
 # The pen travels in a straight line to each point.
 # pen_down = False means "move there with the pen up" (no line).
-# Every point is inside the safe area config.AREA (x 60-160, y 85-195).
+# Every point is inside the safe area config.AREA (x 60-205, y 15-265).
 HOUSE = [
     # walls: a 50 mm square
     (85.0, 100.0, False),    # go to the bottom-left corner
@@ -73,7 +74,19 @@ SMILEY = (circle_points(110.0, 140.0, 40.0, 0, 360, 72)       # head
           + circle_points(125.0, 152.0, 5.0, 0, 360, 16)     # right eye
           + circle_points(110.0, 140.0, 24.0, 210, 330, 24))  # smile
 
-PICTURE = SMILEY    # change to HOUSE to draw the house instead
+# The outline of the drawing area: the same rectangle the knobs draw when
+# each knob is turned from one end stop to the other (demo Part A). If the
+# calibration is right, its four sides are straight and meet at the corners.
+(_X0, _X1), (_Y0, _Y1) = config.AREA
+OUTLINE = [
+    (_X0, _Y0, False),   # go to the bottom-left corner with the pen up
+    (_X1, _Y0, True),    # bottom side
+    (_X1, _Y1, True),    # right side
+    (_X0, _Y1, True),    # top side
+    (_X0, _Y0, True),    # left side, back to the start
+]
+
+PICTURE = SMILEY    # change to HOUSE or OUTLINE to draw those instead
 
 STEP_MM = 1.0       # how far the pen moves each step (mm)
 STEP_MS = 20        # time between steps (ms), same as one loop of main.py
