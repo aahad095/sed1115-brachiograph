@@ -38,6 +38,13 @@ class TestSmallHelpers(unittest.TestCase):
         self.assertAlmostEqual(kinematics.count_to_mm(65535, 20, 190), 190)
         self.assertAlmostEqual(kinematics.count_to_mm(32767.5, 20, 190), 105)
 
+    def test_count_to_mm_knob_ends(self):
+        # a knob turned to its end stop never reads exactly 0 or 65535,
+        # but it must still land exactly on the edge of the area
+        self.assertAlmostEqual(kinematics.count_to_mm(700, 20, 190), 20)
+        self.assertAlmostEqual(kinematics.count_to_mm(65000, 20, 190), 190)
+        self.assertGreater(kinematics.count_to_mm(3000, 20, 190), 20)
+
     def test_count_to_angle(self):
         self.assertAlmostEqual(kinematics.count_to_angle(0, 45, 110), 45)
         self.assertAlmostEqual(kinematics.count_to_angle(65535, 45, 110), 110)
@@ -211,3 +218,46 @@ class TestCalibration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDemoRectangle(unittest.TestCase):
+    """Demo Part A: the knobs draw the outline of the drawing area."""
+
+    def test_area_covers_more_than_half_the_page(self):
+        (x0, x1), (y0, y1) = config.AREA
+        page = 215.9 * 279.4            # letter paper, portrait
+        self.assertGreater((x1 - x0) * (y1 - y0) / page, 0.5)
+        # and it stays on the paper
+        self.assertTrue(0 < x0 and x1 < 215.9 and 0 < y0 and y1 < 279.4)
+
+    def test_knob_end_stops_draw_a_straight_sided_rectangle(self):
+        import plotter_state
+        state = plotter_state.make_state()
+        state["mode"] = config.MODE_XY
+
+        def turn_knobs(x_count, y_count):
+            path = []
+            for _ in range(400):        # 8 s of loops
+                alpha, beta = kinematics.get_target_angles(state, x_count, y_count)
+                state["alpha"] = kinematics.limit_step(state["alpha"], alpha,
+                                                       config.MAX_STEP_DEG)
+                state["beta"] = kinematics.limit_step(state["beta"], beta,
+                                                      config.MAX_STEP_DEG)
+                path.append(kinematics.pen_position(state["alpha"], state["beta"]))
+            return path
+
+        turn_knobs(300, 300)            # knobs near (not exactly at) the ends
+        (x0, x1), (y0, y1) = config.AREA
+        start = (x0, y0)
+        for counts, corner in [((65200, 300), (x1, y0)), ((65200, 65200), (x1, y1)),
+                               ((300, 65200), (x0, y1)), ((300, 300), (x0, y0))]:
+            path = turn_knobs(*counts)
+            self.assertAlmostEqual(path[-1][0], corner[0], places=3)
+            self.assertAlmostEqual(path[-1][1], corner[1], places=3)
+            # every point on the way is on the straight side (within 0.5 mm)
+            (ax, ay), (bx, by) = start, corner
+            length = math.hypot(bx - ax, by - ay)
+            for px, py in path:
+                off = abs((bx - ax) * (ay - py) - (ax - px) * (by - ay)) / length
+                self.assertLess(off, 0.5)
+            start = corner
