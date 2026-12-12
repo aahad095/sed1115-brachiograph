@@ -118,6 +118,10 @@ On-Pico tests: upload the project files plus the test file, then Run it in Thonn
 - **BrachioGraph** by D. Procida (MIT License, github.com/evildmp/BrachioGraph) – we used the idea of solving the arm angles with the law of cosines. No code was copied; the formulas are from our project brief.
 - All other files were written by our group, with help from generative AI (Claude, by Anthropic), which our course allows. See our Deliverable C report for details.
 
+## Demo photos
+
+Photos of the drawings from the December 1 demo (made before PR #55), the jig and the board, with what each one shows and why the lines came out as arcs: [docs/demo-2026-12-01](docs/demo-2026-12-01/README.md).
+
 ## Status
 
 **Orange.** The code is complete and all 66 laptop unit tests pass. Since the Dec 1 demo: the plotter starts in drawing mode, the drawing area is 60% of the page, the knob end stops land exactly on its corners, and `calibrate.py` measures the servo offsets on the jig (#20). It becomes Green once the outline is drawn straight on the jig after calibrating and the on-jig tests are recorded.
